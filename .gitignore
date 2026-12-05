@@ -1,0 +1,106 @@
+
+# ==========================================
+# Python
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Virtual environments
+# ==========================================
+
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# ==========================================
+# Local databases
+# ==========================================
+
+*.sqlite3
+*.sqlite3-journal
+*.db
+*.dump
+*.backup
+
+# ==========================================
+# Private document storage
+# ==========================================
+
+media/
+uploads/
+vector_store/
+chroma_db/
+
+# ==========================================
+# AI models and caches
+# ==========================================
+
+models_cache/
+model_cache/
+.cache/
+huggingface/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.onnx
+
+# ==========================================
+# Private evaluation reports
+# ==========================================
+
+backend/evaluation/reports/
+
+# ==========================================
+# Logs and temporary files
+# ==========================================
+
+*.log
+*.tmp
+*.bak
+*_backup.py
+*_backup.txt
+*.swp
+
+# ==========================================
+# IDE configuration
+# ==========================================
+
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# ==========================================
+# Operating system files
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# Build files
+# ==========================================
+
+build/
+dist/

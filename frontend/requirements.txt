@@ -1,0 +1,12 @@
+# Frontend Framework
+streamlit==1.66.1
+
+# Backend API Communication
+requests==2.34.2
+
+# Analytics and Visualization
+pandas==3.1.0
+altair==6.3.0
+
+# Environment Configuration
+python-dotenv==1.2.4

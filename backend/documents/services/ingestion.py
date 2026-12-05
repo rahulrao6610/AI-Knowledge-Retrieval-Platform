@@ -7,6 +7,7 @@ from documents.models import Document, DocumentChunk
 from documents.services.extractor import extract_document
 from documents.services.chunker import create_chunks
 from documents.services.vector_store import (
+    get_vector_backend,
     store_vectors,
     delete_document_vectors
 )
@@ -73,7 +74,13 @@ def process_document(document_id):
         # Step 5: Store embeddings in ChromaDB
         # The user's ID is stored in ChromaDB metadata
                 # Step 5: Store embeddings in ChromaDB
+                # Step 5: Store embeddings using the active vector backend
 
+        logger.info(
+            "Processing document=%s using vector backend=%s",
+            document.id,
+            get_vector_backend()
+        )
         vector_storage_attempted = True
 
         store_vectors(

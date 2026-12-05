@@ -5,7 +5,9 @@ from time import perf_counter
 from uuid import UUID
 
 from documents.services.vector_store import (
-    get_collection,
+    get_vector_backend,
+    count_vectors,
+    search_vectors,
     generate_embeddings
 )
 
@@ -185,41 +187,22 @@ class RetrievalAgent:
         # 5. Build ChromaDB metadata filter
         # -------------------------------------------------
 
-        where_filter = {
-            "user_id": str(user_id)
-        }
-
-        if document_id is not None:
-
-            where_filter = {
-
-                "$and": [
-
-                    {
-                        "user_id": str(user_id)
-                    },
-
-                    {
-                        "document_id": str(document_id)
-                    }
-
-                ]
-
-            }
-
+        
         # -------------------------------------------------
-        # 6. Get collection and matching vectors
+        # 5. Identify active vector storage backend
         # -------------------------------------------------
 
-        collection = get_collection()
+        vector_backend = get_vector_backend()
 
-        user_vectors = collection.get(
-            where=where_filter,
-            include=[]
-        )
+        diagnostics["vector_backend"] = vector_backend
 
-        total_vectors = len(
-            user_vectors["ids"]
+        # -------------------------------------------------
+        # 6. Count available vectors
+        # -------------------------------------------------
+
+        total_vectors = count_vectors(
+            user_id=user_id,
+            document_id=document_id
         )
 
         diagnostics["available_vectors"] = total_vectors
@@ -232,23 +215,18 @@ class RetrievalAgent:
             )
 
             return {
-
                 "success": True,
-
                 "query": query,
-
                 "total_results": 0,
-
                 "message": (
                     "No vectors found for the selected "
                     "knowledge source."
                 ),
-
                 "results": [],
-
                 "diagnostics": diagnostics
-
             }
+
+
 
         # -------------------------------------------------
         # 7. Generate query embedding
@@ -271,21 +249,12 @@ class RetrievalAgent:
             "candidates_requested"
         ] = candidate_count
 
-        search_results = collection.query(
-
-            query_embeddings=[query_embedding],
-
-            n_results=candidate_count,
-
-            where=where_filter,
-
-            include=[
-                "metadatas",
-                "distances"
-            ]
-
+        search_results = search_vectors(
+            query_embedding=query_embedding,
+            user_id=user_id,
+            top_k=candidate_count,
+            document_id=document_id
         )
-
         ids = search_results["ids"][0]
 
         metadatas = search_results["metadatas"][0]

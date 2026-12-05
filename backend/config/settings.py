@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+from psycopg.conninfo import conninfo_to_dict
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR.parent / ".env")
@@ -102,17 +103,47 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# Database configuration
+# Supports local PostgreSQL and cloud Neon PostgreSQL
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DB_NAME'),
-        'USER': os.getenv('DB_USER'),
-        'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST', 'localhost'),
-        'PORT': os.getenv('DB_PORT', '5432'),
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+if DATABASE_URL:
+    # Cloud PostgreSQL configuration
+    db_config = conninfo_to_dict(DATABASE_URL)
+
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": db_config.pop("dbname"),
+            "USER": db_config.pop("user"),
+            "PASSWORD": db_config.pop("password"),
+            "HOST": db_config.pop("host"),
+            "PORT": db_config.pop("port", "5432"),
+            "CONN_MAX_AGE": 0,
+            "OPTIONS": {
+                **db_config,
+                "connect_timeout": 20,
+            },
+        }
     }
-}
+
+    DATABASE_MODE = "cloud"
+
+else:
+    # Existing local PostgreSQL configuration
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME"),
+            "USER": os.getenv("DB_USER"),
+            "PASSWORD": os.getenv("DB_PASSWORD"),
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+        }
+    }
+
+    DATABASE_MODE = "local"
 
 
 # Password validation
@@ -230,3 +261,49 @@ if PRODUCTION_MODE:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
     SECURE_HSTS_PRELOAD = False
+# ==================================================
+# LLM Provider Configuration
+# ==================================================
+
+LLM_PROVIDER = os.getenv(
+    "LLM_PROVIDER",
+    "ollama"
+).strip().lower()
+
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://127.0.0.1:11434"
+).strip().rstrip("/")
+
+OLLAMA_MODEL = os.getenv(
+    "LLM_MODEL",
+    "qwen2.5:1.5b"
+).strip()
+
+GEMINI_API_KEY = os.getenv(
+    "GEMINI_API_KEY",
+    ""
+).strip()
+
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.1-flash-lite"
+).strip()
+
+GEMINI_BASE_URL = (
+    "https://generativelanguage.googleapis.com/v1beta"
+)
+
+if LLM_PROVIDER not in ("ollama", "gemini"):
+
+    raise RuntimeError(
+        "Unsupported LLM_PROVIDER. "
+        "Use ollama or gemini."
+    )
+
+if LLM_PROVIDER == "gemini" and not GEMINI_API_KEY:
+
+    raise RuntimeError(
+        "GEMINI_API_KEY is required "
+        "when using the Gemini provider."
+    )

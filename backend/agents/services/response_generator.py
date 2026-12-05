@@ -1,9 +1,9 @@
-import os
+
 import re
 import json
 import logging
-import requests
 
+from agents.services.llm_provider import llm_provider
 from agents.services.query_resolver import query_resolver
 from agents.services.query_understanding import (
     query_understanding_agent
@@ -13,17 +13,6 @@ from agents.services.grounding_validator import (
     grounding_validator
 )
 logger = logging.getLogger(__name__)
-
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_URL",
-    "http://127.0.0.1:11434"
-).strip().rstrip("/")
-
-OLLAMA_MODEL = os.getenv(
-    "LLM_MODEL",
-    "qwen2.5:1.5b"
-).strip()
-
 
 class ResponseGenerator:
 
@@ -43,75 +32,22 @@ class ResponseGenerator:
     )
 
     # -------------------------------------------------
-    # 1. Communicate with Ollama
+    # 1. Communicate with configured LLM provider
     # -------------------------------------------------
 
-    def call_ollama(
-        self,
-        messages,
-        num_predict=700,
-        num_ctx=4096,
-        json_mode=False
-    ):
+    def call_llm(self, messages, num_predict=700, num_ctx=4096,
+                 json_mode=False):
+        return llm_provider.generate(
+            messages=messages,
+            num_predict=num_predict,
+            num_ctx=num_ctx,
+            json_mode=json_mode
+        )
 
-        payload = {
-            "model": OLLAMA_MODEL,
-            "messages": messages,
-            "stream": False,
-            "options": {
-                "temperature": 0.0,
-                "num_ctx": num_ctx,
-                "num_predict": num_predict,
-                "seed": 42
-            }
-        }
-        if json_mode:
-            payload["format"] = "json"
-        try:
-
-            response = requests.post(
-                f"{OLLAMA_BASE_URL}/api/chat",
-                json=payload,
-                timeout=(5, 300)
-            )
-
-            response.raise_for_status()
-
-            result = response.json()
-
-            answer = result["message"]["content"].strip()
-
-            if not answer:
-                raise RuntimeError(
-                    "Qwen returned an empty response."
-                )
-
-            return answer
-
-        except requests.exceptions.ConnectionError:
-
-            raise RuntimeError(
-                "Cannot connect to Ollama. "
-                "Make sure Ollama is running."
-            )
-
-        except requests.exceptions.Timeout:
-
-            raise RuntimeError(
-                "Qwen response timed out."
-            )
-
-        except requests.exceptions.RequestException as error:
-
-            raise RuntimeError(
-                f"Ollama request failed: {str(error)}"
-            )
-
-        except (KeyError, ValueError, TypeError):
-
-            raise RuntimeError(
-                "Invalid response received from Ollama."
-            )
+    def call_ollama(self, messages, num_predict=700, num_ctx=4096,
+                    json_mode=False):
+        # Preserve compatibility with existing callers and test mocks.
+        return self.call_llm(messages, num_predict, num_ctx, json_mode)
 
     # -------------------------------------------------
     # 2. Format conversation history
@@ -189,7 +125,7 @@ class ResponseGenerator:
         if resolved != query:
             return resolved
 
-        # Use Qwen only for remaining contextual queries.
+        # Use the configured LLM for remaining contextual queries.
 
         history = self.format_history(
             conversation_history
@@ -878,7 +814,7 @@ Rules:
             return topic_result
 
         # ---------------------------------------------
-        # 4. Request structured evidence from Qwen
+        # 4. Request structured evidence from configured LLM
         # ---------------------------------------------
 
         system_prompt = """

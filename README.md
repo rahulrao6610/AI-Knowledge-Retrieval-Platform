@@ -1,6 +1,18 @@
 
 # AI-Based Knowledge Retrieval Platform with Query Resolution System
+## Live Application
 
+The AI-Based Knowledge Retrieval Platform is deployed and publicly accessible.
+
+- **Live Demo:** https://ai-knowledge-retrieval-platform.streamlit.app/
+- **Backend API:** https://ai-knowledge-retrieval-platform-nsd0.onrender.com/
+- **Source Code:** https://github.com/rahulrao6610/AI-Knowledge-Retrieval-Platform
+
+### Cloud Deployment
+
+The application uses Streamlit Community Cloud for the frontend, Render for the Django REST backend, Neon PostgreSQL with pgvector for persistent knowledge storage, FastEmbed with ONNX Runtime for semantic embeddings, and Google Gemini for document-grounded AI responses.
+
+The cloud deployment operates independently of the local development machine and uses free-tier cloud infrastructure, subject to provider usage limits.
 ## Project Overview
 
 The AI-Based Knowledge Retrieval Platform with Query Resolution

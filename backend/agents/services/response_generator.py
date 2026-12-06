@@ -3,7 +3,7 @@ import re
 import json
 import logging
 
-from agents.services.llm_provider import llm_provider
+from agents.services.llm_provider import llm_provider, LLMServiceError
 from agents.services.query_resolver import query_resolver
 from agents.services.query_understanding import (
     query_understanding_agent
@@ -152,20 +152,24 @@ Rules:
             "current_question": query
         }, ensure_ascii=False)
 
-        resolved = self.call_ollama(
-            messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt
-                },
-                {
-                    "role": "user",
-                    "content": user_prompt
-                }
-            ],
-            num_predict=100,
-            num_ctx=2048
-        )
+        try:
+            resolved = self.call_ollama(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": system_prompt
+                    },
+                    {
+                        "role": "user",
+                        "content": user_prompt
+                    }
+                ],
+                num_predict=100,
+                num_ctx=2048
+            )
+        except LLMServiceError:
+            logger.warning("Contextual rewrite unavailable; using original question")
+            return query
 
         resolved = resolved.strip().strip('"')
 
@@ -882,17 +886,23 @@ a JSON boolean.
             }
         ]
 
-        raw_output = self.call_ollama(
+        provider_failed = False
+        try:
+            raw_output = self.call_ollama(
 
-            messages=messages,
+                messages=messages,
 
-            num_predict=700,
+                num_predict=700,
 
-            num_ctx=4096,
+                num_ctx=4096,
 
-            json_mode=True
+                json_mode=True
 
-        )
+            )
+        except LLMServiceError:
+            logger.warning("LLM unavailable; attempting verified evidence fallback")
+            provider_failed = True
+            raw_output = {}
 
         # ---------------------------------------------
         # 5. Verify model-selected evidence
@@ -972,6 +982,11 @@ a JSON boolean.
         # ---------------------------------------------
         # 7. Prepare final answer and diagnostics
         # ---------------------------------------------
+
+        if provider_failed:
+            if not validation["verified_evidence"]:
+                raise LLMServiceError("AI unavailable and no verified fallback evidence.")
+            validation["diagnostics"]["provider_unavailable"] = True
 
         answer = validation["answer"]
 

@@ -1037,8 +1037,7 @@ class AskAgentView(APIView):
                 {
                     "error": (
                         "The AI service is temporarily "
-                        "unavailable. Please check Ollama "
-                        "and try again."
+                        "unavailable. Please try again shortly."
                     )
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE

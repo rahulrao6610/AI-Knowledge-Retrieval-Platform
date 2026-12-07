@@ -9,8 +9,7 @@ The AI-Based Knowledge Retrieval Platform is deployed and publicly accessible.
 - **Source Code:** https://github.com/rahulrao6610/AI-Knowledge-Retrieval-Platform
 
 ## Video Demonstration
-[Uploading Infosys Project Demonstration.webm…]()
-
+[Infosys Project Demonstration.webm](https://github.com/user-attachments/assets/701383ba-046f-4e81-abf6-56a1d57be955)
 
 ### Cloud Deployment
 

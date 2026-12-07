@@ -8,6 +8,10 @@ The AI-Based Knowledge Retrieval Platform is deployed and publicly accessible.
 - **Backend API:** https://ai-knowledge-retrieval-platform-nsd0.onrender.com/
 - **Source Code:** https://github.com/rahulrao6610/AI-Knowledge-Retrieval-Platform
 
+## Video Demonstration
+[Uploading Infosys Project Demonstration.webm…]()
+
+
 ### Cloud Deployment
 
 The application uses Streamlit Community Cloud for the frontend, Render for the Django REST backend, Neon PostgreSQL with pgvector for persistent knowledge storage, FastEmbed with ONNX Runtime for semantic embeddings, and Google Gemini for document-grounded AI responses.
